@@ -199,3 +199,12 @@ The public Become an Employer page now has a visible Unlimited subscription sele
 
 ## v2.6.7 Employer subscription access
 See `UPGRADE-v2.6.7-subscription-dashboard.md`. Run `sql/upgrade-v2.6.7-subscription-access.sql` once in Supabase SQL Editor after deploying. This removes manual employer account approval as a prerequisite. Email confirmation is still required, and payment entitlement controls access to employer hiring tools.
+
+
+## v2.6.27 approved country markets
+
+The public country selector is intentionally limited to 16 launch markets. See `AFRICA-JOB-SOURCES-PLAN.md` for the country/source shortlist and feed licensing status.
+
+
+## African job feed imports (v2.6.27)
+See `UPGRADE-v2.6.27-africa-job-feeds.md` for the Supabase migration, country-specific Railway feed variables, editorial review workflow and source-permission requirements. African partner feeds are opt-in and are not live until valid provider feed URLs are configured.

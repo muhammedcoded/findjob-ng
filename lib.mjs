@@ -74,7 +74,11 @@ export function sanitizeDescriptionHtml(input='',max=30000){
   .replace(/Save\s*<\/a>\s*Share\s*<\/a>[\s\S]{0,240}?(?:Copy link|Report job)/gi,'')
   .replace(/Save\s+Share\s+Facebook\s+X\s+LinkedIn\s+Email\s+Copy link/gi,'')
   .replace(/<li\b[^>]*>\s*@(?:yahoo|outlook)\.com\s*<\/li>/gi,'')
-  .replace(/(?:Advertisement|Sponsored Advertisement|Build your CV for free\.?)/gi,'');
+  .replace(/(?:Advertisement|Sponsored Advertisement|Build your CV for free\.?|Subscribe to our newsletter|Get the latest jobs|Follow us on|Share this job|Report this job|Apply for this job now\.?)/gi,'')
+  .replace(/(?:\u00a0|&nbsp;)/gi,' ')
+  .replace(/<p\b[^>]*>\s*(?:<br\s*\/?\s*>|\s)*<\/p>/gi,'')
+  .replace(/(?:<br\s*\/?\s*>\s*){3,}/gi,'<br><br>')
+  .replace(/<\/(p|h2|h3|h4|li)>\s*<(p|h2|h3|h4|ul|ol|li)\b/gi,'</$1><$2>');
  const allowed=new Set(['p','br','strong','b','em','i','u','ul','ol','li','h2','h3','h4','blockquote','a']);
  const stack=[];
  html=html.replace(/<\/?([a-z][a-z0-9]*)\b([^>]*)>/gi,(whole,rawTag,attrs)=>{
@@ -155,7 +159,7 @@ export function eligibility(text=''){
  return 'unknown';
 }
 export const excerpt=(body,n=150)=>{const s=clean(body,1500);return s.length>n?s.slice(0,n).replace(/\s+\S*$/,'')+'…':s;};
-export function normalizeJob({title,company,location,description,apply_url,source_url,source_key,external_id,posted_at,expires_at,remote=false}){
+export function normalizeJob({title,company,location,description,apply_url,source_url,source_key,external_id,posted_at,expires_at,remote=false,country_code=null}){
  title=clean(title,180);company=clean(company||'Employer not specified',130);location=clean(location||'Nigeria',130);
  const safeDescription=sanitizeDescriptionHtml(description||'',24000);
  const suppliedApply=String(apply_url||'').trim(),source=String(source_url||'').trim();
@@ -171,7 +175,7 @@ export function normalizeJob({title,company,location,description,apply_url,sourc
  }
  const category=classify(title,safeDescription,remote?'Remote':location);
  const posted=posted_at&&!Number.isNaN(Date.parse(posted_at))?new Date(posted_at).toISOString():null;
- return {title,company,location,description:safeDescription,excerpt:excerpt(safeDescription||`${title} at ${company}`),category,source_key,external_id:String(external_id||source).slice(0,240),source_url:source,apply_url:apply,posted_at:posted,expires_at:expires_at&&!Number.isNaN(Date.parse(expires_at))?new Date(expires_at).toISOString():null,remote:remote||category==='Remote Jobs',fingerprint:fingerprint(title,company,location),eligibility:available};
+ return {title,company,location,description:safeDescription,excerpt:excerpt(safeDescription||`${title} at ${company}`),category,source_key,external_id:String(external_id||source).slice(0,240),source_url:source,apply_url:apply,posted_at:posted,expires_at:expires_at&&!Number.isNaN(Date.parse(expires_at))?new Date(expires_at).toISOString():null,remote:remote||category==='Remote Jobs',fingerprint:fingerprint(title,company,location),eligibility:available,...(country_code?{country_code:String(country_code).toUpperCase()}: {})};
 }
 export function xmlField(x,tag){const m=x.match(new RegExp('<'+tag.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?:\\s[^>]*)?>([\\s\\S]*?)<\\/'+tag.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'>','i'));return m?m[1].replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1').trim():'';}
 export function parseRss(xml){

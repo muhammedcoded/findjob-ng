@@ -300,3 +300,28 @@ body.employer-route .rich-editor ul,body.employer-route .rich-editor ol{padding-
 .brand-mark{width:42px;height:42px;display:block;flex:0 0 42px;border-radius:12px;object-fit:contain;box-shadow:0 4px 12px rgba(5,91,53,.12)}
 .logo{gap:10px}.logo #site-brand-text{font-size:24px;font-weight:850;letter-spacing:-.045em;color:#102c1d}.logo #site-brand-text span{color:#087744}
 @media(max-width:590px){.brand-mark{width:36px;height:36px;flex-basis:36px}.logo #site-brand-text{font-size:21px}}
+
+/* v2.6.23: country chooser lives inside the central jobs column. Sidebars stay in place. */
+.country-picker{padding:20px 18px 22px;background:transparent;min-width:0}
+.country-picker-heading{margin:0 0 17px;padding:0 2px}
+.country-picker-heading h2{margin:0;color:#073f28;font-size:clamp(25px,2.5vw,34px);font-weight:900;letter-spacing:-1.1px}
+.country-picker-heading p{margin:6px 0 0;color:#617568;font-size:14px;font-weight:650}
+.country-tile-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.country-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;min-width:0;min-height:148px;padding:18px 17px;border:1px solid #dcebe0;border-radius:23px;background:linear-gradient(145deg,#f4fcf6 0%,#e5f7e9 72%,#d7f0df 100%);color:#103f2a;text-align:left;cursor:pointer;overflow:hidden;box-shadow:0 7px 18px rgba(7,75,39,.10),0 2px 5px rgba(7,75,39,.05);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease,background .22s ease;animation:countryTileIn .42s both;animation-delay:calc(min(var(--tile-index,0),18)*15ms)}
+.country-tile:before{content:"";position:absolute;left:-12%;right:-12%;bottom:-48px;height:82px;border-radius:50% 50% 0 0;background:linear-gradient(110deg,rgba(80,210,111,.10),rgba(8,133,67,.09));transform:rotate(-5deg);pointer-events:none}
+.country-tile:hover,.country-tile:focus-visible{transform:translateY(-5px);border-color:#5fbd7b;box-shadow:0 16px 28px rgba(7,95,49,.17),0 4px 9px rgba(7,75,39,.08);outline:none}
+.country-tile:active{transform:translateY(-1px) scale(.99)}
+.country-tile-flag{display:grid;place-items:center;width:43px;height:43px;border-radius:50%;background:#fff;font-size:29px;line-height:1;box-shadow:0 4px 10px rgba(5,61,32,.14);z-index:1}
+.country-tile-name{max-width:calc(100% - 35px);font-size:clamp(14px,1.25vw,18px);font-weight:850;letter-spacing:-.35px;line-height:1.2;z-index:1;overflow-wrap:anywhere}
+.country-tile-arrow{position:absolute;right:15px;bottom:17px;display:grid;place-items:center;width:35px;height:35px;border-radius:50%;background:rgba(255,255,255,.88);color:#087744;font-size:22px;font-weight:800;box-shadow:0 4px 11px rgba(8,100,53,.12);transition:transform .2s ease,background .2s ease;z-index:1}
+.country-tile:hover .country-tile-arrow{transform:translateX(4px);background:#fff}
+.country-tile-featured{background:linear-gradient(145deg,#16bd4c 0%,#079b42 62%,#057238 100%);border-color:#07813e;color:#fff;box-shadow:0 10px 22px rgba(4,132,57,.22),0 3px 7px rgba(7,75,39,.08)}
+.country-tile-featured:before{background:linear-gradient(110deg,rgba(255,255,255,.14),rgba(255,255,255,.04))}
+.country-tile-featured .country-tile-flag{background:rgba(255,255,255,.95)}
+.country-tile-featured .country-tile-arrow{background:#eaffef;color:#087744}
+.feed-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.feed-controls select{max-width:175px;min-width:0}
+@keyframes countryTileIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:1100px){.country-tile{min-height:132px;padding:15px;border-radius:19px}.country-tile-grid{gap:10px}.country-picker{padding:17px 14px}}
+@media(max-width:650px){.country-tile-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.country-tile{min-height:120px;padding:13px;border-radius:17px}.country-tile-flag{width:37px;height:37px;font-size:25px}.country-tile-name{font-size:14px}.country-tile-arrow{width:30px;height:30px;right:11px;bottom:12px}.country-picker{padding:16px 12px}.feedbar{align-items:flex-start;gap:10px}.feed-controls{max-width:58%}.feed-controls select{max-width:145px;font-size:11px;padding:8px}}
+@media(prefers-reduced-motion:reduce){.country-tile{animation:none;transition:none}}

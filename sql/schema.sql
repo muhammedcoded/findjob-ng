@@ -8,7 +8,7 @@ create table if not exists public.staff (
 create table if not exists public.jobs (
  id uuid primary key default gen_random_uuid(), slug text not null unique default gen_random_uuid()::text,
  title text not null, company text not null default 'Employer not specified', location text not null default 'Nigeria',
- category text not null default 'Other Jobs', excerpt text not null default '', description text not null default '',
+ country_code text, category text not null default 'Other Jobs', excerpt text not null default '', description text not null default '',
  apply_url text not null, source_url text not null, source_key text not null default 'manual', external_id text,
  fingerprint text unique, eligibility text not null default 'unknown', remote boolean not null default false,
  status text not null default 'pending' check(status in ('pending','published','draft','rejected','expired')),
@@ -16,6 +16,7 @@ create table if not exists public.jobs (
  published_at timestamptz, expires_at timestamptz, created_at timestamptz not null default now(),updated_at timestamptz not null default now()
 );
 create index if not exists jobs_feed_idx on public.jobs(status,published_at desc);
+create index if not exists jobs_country_idx on public.jobs(country_code,status,published_at desc);
 create index if not exists jobs_category_idx on public.jobs(category,status);
 create index if not exists jobs_source_idx on public.jobs(source_key,external_id);
 create table if not exists public.sources (
@@ -24,7 +25,7 @@ create table if not exists public.sources (
  last_error text, last_imported integer not null default 0
 );
 insert into public.sources(source_key,title,enabled,auto_publish) values
- ('myjobmag','MyJobMag Nigeria RSS',true,false),('remote_ats','Free employer remote career feeds',true,false)
+ ('myjobmag','MyJobMag Nigeria RSS',true,false),('remote_ats','Free employer remote career feeds',true,false),('africa_rss','Approved African country RSS / JSON feeds',false,false)
 on conflict(source_key) do nothing;
 create table if not exists public.ads (
  id uuid primary key default gen_random_uuid(), slot text not null unique,
