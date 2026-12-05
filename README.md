@@ -1,4 +1,4 @@
-# Findjob.ng v2.6.0: Job Board + Employer Recruitment Portal + Applications + Resume Match
+# FindJobAfrica.com v2.6.22: Job Board + Employer Recruitment Portal + Applications + Resume Match
 
 **Production-oriented application. External service behaviour still needs to be verified after deployment.** Public visitors search without sign-in. Supabase Auth is used for staff and employer accounts. The public website uses the green/white design and advertising columns. The staff area uses a separate full-width dashboard layout without public ad sidebars.
 
@@ -31,7 +31,7 @@
 
 ## 2. Deploy the website on Railway
 
-1. Create a **new** GitHub repository for Findjob.ng, separate from DownloadQ. Upload the project files. If the repository contains a nested `findjob-ng` folder, Railway **Root Directory** should be `/findjob-ng`; if the files are at the root, choose `/`.
+1. Create a **new** GitHub repository for FindJobAfrica.com, separate from DownloadQ. Upload the project files. This release is deployed from the repository root (`/`). Set Railway **Root Directory** to `/` and use the root `Dockerfile`.
 2. Create a Railway service connected to the new repo. Select **Dockerfile** builder, using `Dockerfile` inside the configured root.
 3. Set Railway **Variables**:
    ```env
@@ -44,10 +44,10 @@
    REMOTE_GREENHOUSE_BOARDS=canonical
    REMOTE_LEVER_SITES=weloglobal
    ```
-   `PORT` is supplied by Railway. Keep `SITE_URL` set to the Railway-generated public URL until the final custom-domain release. `SYNC_SECRET` is required if an external scheduler calls `/api/sync/cron`. The remote-feed variables are optional lists of public employer ATS board names. They do not require API keys or paid subscriptions. The defaults above fetch Canonical (Greenhouse) and Welo Global (Lever). You can add more comma-separated board names after checking that each employer publishes a public board on the relevant ATS.
+   `PORT` is supplied by Railway. For the production custom domain, set `SITE_URL=https://findjobafrica.com` only after Railway verifies the domain and HTTPS is active. Until then, use the Railway-generated URL. `SYNC_SECRET` is required if an external scheduler calls `/api/sync/cron`. The remote-feed variables are optional lists of public employer ATS board names. They do not require API keys or paid subscriptions. The defaults above fetch Canonical (Greenhouse) and Welo Global (Lever). You can add more comma-separated board names after checking that each employer publishes a public board on the relevant ATS.
 4. Deploy. Check `https://YOUR_RAILWAY_DOMAIN/api/health`, then `/api/config` (which confirms database access). Visit `/staff` to sign in using the Supabase admin email and password.
 5. Visit Admin → Sources, click **Fetch latest vacancies now**, review imported jobs under Jobs → Pending, then publish appropriate listings.
-6. Add your custom domain in **Railway → Service → Settings → Networking**. Set `SITE_URL=https://findjob.ng` after DNS works. DNS and domain approval are external steps.
+6. Add your custom domain in **Railway → Service → Settings → Networking**. Set `SITE_URL=https://findjobafrica.com` only after Railway verifies the custom domain and provisions HTTPS. DNS and domain approval are external steps.
 
 ## 3. Job fetching frequency and automation
 
@@ -56,7 +56,7 @@
 - An always-running web service with `DISABLE_WEB_SCHEDULER=false` checks whether an import is due every minute. It also checks shortly after startup. Only use this on **one** web replica: independent app instances may race and a service restart can shift timing.
 - For more reliable Railway scheduling, create a **second Railway service from the same repository** called `findjob-cron` and configure its **Start Command** as `node cron.mjs`, plus **Settings → Cron Schedule:** `*/15 * * * *` (UTC). Copy the same Supabase environment variables to this worker. In the *website* service set `DISABLE_WEB_SCHEDULER=true`. The worker runs at most every 15 minutes, checks the interval saved in Supabase, performs an import only when due, then **exits**. Do not set Cron Schedule on the website's long-running `node server.mjs` service. Railway cron does not guarantee exact-minute execution; scheduled runs can be skipped when a previous process is still active.
 - Imported items are checked for source eligibility and duplicate fingerprint, then assigned a category. This is heuristic classification, not a guarantee. Editors should confirm titles, company, category, applicability, expiration, and application link.
-- MyJobMag: https://www.myjobmag.com/feeds/ . The importer uses the public Nigeria RSS feed, then fetches the linked public vacancy page to extract the full job content and the employer's application email or external URL. The public MyJobMag job pages are allowed by the current robots.txt rules, but confirm the feed and content redistribution terms before monetizing copied vacancy content. If a direct employer destination cannot be extracted, the job stays pending and Apply Now is not pointed at MyJobMag. Worldwide remote roles: Findjob.ng reads public employer career feeds from Greenhouse, Lever and Ashby. These endpoints are published for employer job boards and do not require paid API credentials. Default boards are Canonical and Welo Global. A role is imported only when the employer listing explicitly says Worldwide, Anywhere, or Work from Anywhere, identifies the role as fully remote, and provides an employer-hosted job or application URL. Country-restricted roles and roles labelled only Remote without worldwide eligibility are skipped. No aggregator source credit is required because these records come directly from employer ATS boards.
+- MyJobMag: https://www.myjobmag.com/feeds/ . The importer uses the public Nigeria RSS feed, then fetches the linked public vacancy page to extract the full job content and the employer's application email or external URL. The public MyJobMag job pages are allowed by the current robots.txt rules, but confirm the feed and content redistribution terms before monetizing copied vacancy content. If a direct employer destination cannot be extracted, the job stays pending and Apply Now is not pointed at MyJobMag. Worldwide remote roles: FindJobAfrica.com reads public employer career feeds from Greenhouse, Lever and Ashby. These endpoints are published for employer job boards and do not require paid API credentials. Default boards are Canonical and Welo Global. A role is imported only when the employer listing explicitly says Worldwide, Anywhere, or Work from Anywhere, identifies the role as fully remote, and provides an employer-hosted job or application URL. Country-restricted roles and roles labelled only Remote without worldwide eligibility are skipped. No aggregator source credit is required because these records come directly from employer ATS boards.
 
 ## 4. Admin / Editor / authentication
 
@@ -67,7 +67,7 @@
 
 ## 5. Content Management System
 
-- **Admin / Editor → Pages**: create/update pages. Enter title, slug (`about`, `faq`, `scholarships`, etc.), body (plain text, blank lines for paragraphs), summary, SEO title/description and `Draft`/`Published`. Published custom pages appear at `https://findjob.ng/<slug>`. Draft pages do not appear publicly. System routes (`staff`, `api`, `jobs`, `blog`, `assets`, `robots`, `sitemap`) are reserved.
+- **Admin / Editor → Pages**: create/update pages. Enter title, slug (`about`, `faq`, `scholarships`, etc.), body (plain text, blank lines for paragraphs), summary, SEO title/description and `Draft`/`Published`. Published custom pages appear at `https://findjobafrica.com/<slug>`. Draft pages do not appear publicly. System routes (`staff`, `api`, `jobs`, `blog`, `assets`, `robots`, `sitemap`) are reserved.
 - **Admin / Editor → Blog**: create/update articles the same way. Each appears at `/blog/<slug>`; the public index is `/blog`. Upload a featured image from the editor, then Save.
 - **Admin → Settings → Branding**: upload Site Logo or Favicon, or paste a public HTTPS URL. Logo uploads are PNG/JPEG/WebP/GIF under 2 MB. Update site name, description, and email. Branding images use the same Supabase Storage bucket as adverts.
 - **Header:** edit `header_links` as a JSON array of `{label,url}`. These become the top navigation menu. **Footer:** edit `footer_text` and `footer_links` from the dashboard. `footer_links` is a JSON array. Example:
@@ -92,7 +92,19 @@
 - Published CMS pages and the blog use a full-width content layout. Admin → Pages and Admin → Blog let authorized staff create, edit, publish, unpublish and delete content.
 - Configure the CV AI Writer destination and button label in Admin → Settings → Branding & Contact. When configured, a CV AI Writer link appears in the main navigation.
 
-## 8. Test and troubleshooting
+
+## 9. FindJobAfrica.com domain and brand release (v2.6.22)
+
+- The deployable application is at the repository root. Set Railway Root Directory to `/` and use the root `Dockerfile`.
+- After Railway verifies `findjobafrica.com` and HTTPS is active, set `SITE_URL=https://findjobafrica.com`. Do not change this before the custom domain is connected.
+- Run `sql/upgrade-v2.6.22-findjobafrica-brand.sql` once in Supabase SQL Editor. It updates legacy default site branding and old seeded CMS copy while preserving job, employer, payment, application, staff and advertising records.
+- In Supabase Authentication → URL Configuration, set Site URL to `https://findjobafrica.com` and add `https://findjobafrica.com/**` plus the explicit callback routes used by the application (including `/login`, `/employersignup`, `/employer-dashboard` and `/staff/reset-password`). Keep the Railway callback URLs temporarily during rollout if the old deployment still receives auth traffic.
+- Update Paystack callback and webhook endpoints to the new domain. Test a real low-value transaction or Paystack test-mode transaction and webhook signature before retiring old URLs.
+- Create and test `hello@findjobafrica.com`, `jobs@findjobafrica.com`, `ads@findjobafrica.com`, `privacy@findjobafrica.com` and `safety@findjobafrica.com` mailboxes or aliases before relying on them. DNS/domain setup does not create email service automatically.
+- Keep `findjob.ng` active and configure a permanent 301 redirect to `https://findjobafrica.com` only after the new domain, login confirmation, password reset, payment callback, webhook, sitemap and email addresses are verified.
+- Submit `https://findjobafrica.com/sitemap.xml` in Google Search Console and add the new domain property.
+
+## 10. Test and troubleshooting
 
 ```bash
 npm test
@@ -155,7 +167,7 @@ Employer registration uses Supabase Auth. Configure the Supabase Auth Site URL t
 
 ### Advertising and navigation
 
-Admin → Advertising now supports dynamically adding left and right sidebar placements, removing custom sidebar placements, display sizes (leaderboard, rectangles, square, skyscraper, wide skyscraper, mobile banner and responsive), and page targeting. In-content placements are rendered on job details and articles. Admin → Settings includes drag-and-drop header/footer menu builders, up/down controls, and custom head/body code fields. The public `/advertise` page explains display banners, sponsored job listings, and content/employer-brand partnerships, with `ads@findjob.ng` as the contact address.
+Admin → Advertising now supports dynamically adding left and right sidebar placements, removing custom sidebar placements, display sizes (leaderboard, rectangles, square, skyscraper, wide skyscraper, mobile banner and responsive), and page targeting. In-content placements are rendered on job details and articles. Admin → Settings includes drag-and-drop header/footer menu builders, up/down controls, and custom head/body code fields. The public `/advertise` page explains display banners, sponsored job listings, and content/employer-brand partnerships, with `ads@findjobafrica.com` as the contact address.
 
 ### Verification limits
 
@@ -163,12 +175,12 @@ The local test suite covers application logic and syntax. Live Supabase Auth, Pa
 
 ### Employer promotion and candidate directory notes
 
-Featured employer listings are automatically prioritised in Findjob.ng job feeds for the configured featured period. Email, partner-site and social promotion are operationally coordinated by the Findjob.ng team and are not automatically sent by the application in this release. Candidate search credits are tracked and charged only when searchable opt-in profiles are returned. A public candidate signup/CV onboarding flow is a separate next step; the candidate directory will be empty until profiles are added.
+Featured employer listings are automatically prioritised in FindJobAfrica.com job feeds for the configured featured period. Email, partner-site and social promotion are operationally coordinated by the FindJobAfrica.com team and are not automatically sent by the application in this release. Candidate search credits are tracked and charged only when searchable opt-in profiles are returned. A public candidate signup/CV onboarding flow is a separate next step; the candidate directory will be empty until profiles are added.
 
 
 ## v2.6 employer recruitment portal
 
-Employer pages are `/become-an-employer` (plans), `/employersignup` (registration), `/login` (employer login), and `/employer-dashboard` (private workspace). Employers can choose an internal Findjob.ng application form or an external email/application URL for each vacancy. Internal applications are stored in a private Supabase table, CV files are stored in the private `findjob-private` bucket, and employers can download CVs and export application details to XLSX. Resume match scores are keyword-overlap assistance only and must not be used as an automated hiring decision.
+Employer pages are `/become-an-employer` (plans), `/employersignup` (registration), `/login` (employer login), and `/employer-dashboard` (private workspace). Employers can choose an internal FindJobAfrica.com application form or an external email/application URL for each vacancy. Internal applications are stored in a private Supabase table, CV files are stored in the private `findjob-private` bucket, and employers can download CVs and export application details to XLSX. Resume match scores are keyword-overlap assistance only and must not be used as an automated hiring decision.
 
 Run `sql/upgrade-v2.6-employer-applications.sql` after the earlier migrations. Enable Supabase email confirmations and allow the `/login?confirmed=1` redirect. Add `SUPABASE_ANON_KEY`, `PAYSTACK_SECRET_KEY`, and optionally `PAYSTACK_WEBHOOK_SECRET` in Railway. Configure the Paystack webhook at `/api/payments/paystack/webhook`. Test Paystack in test mode before switching to live credentials.
 

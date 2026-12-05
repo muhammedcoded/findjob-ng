@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="FindJobAfrica mark">
+ <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#087b48"/><stop offset="1" stop-color="#064d31"/></linearGradient></defs>
+ <rect width="64" height="64" rx="17" fill="url(#g)"/>
+ <path d="M17 15h30v8H26v7h18v8H26v12h-9z" fill="#fff"/>
+ <path d="M43 38h5v12h-5z" fill="#a7f36f"/>
+ <circle cx="45.5" cy="31" r="3.5" fill="#a7f36f"/>
+</svg>

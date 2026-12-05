@@ -8,7 +8,7 @@ async function fetchMyJobMag(url,accept='text/html',redirects=0){
  if(u.protocol!=='https:'||!allowedMyJobMagHosts.has(u.hostname))throw new Error('MyJobMag URL is not on the approved host list');
  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000);
  try{
-  const r=await fetch(u.href,{signal:ctrl.signal,redirect:'manual',headers:{'User-Agent':'FindjobNG/2.0 (+https://findjob.ng; job feed reader)','Accept':accept}});
+  const r=await fetch(u.href,{signal:ctrl.signal,redirect:'manual',headers:{'User-Agent':'FindJobAfrica/2.0 (+https://findjobafrica.com; job feed reader)','Accept':accept}});
   if([301,302,303,307,308].includes(r.status)){
    if(redirects>=3)throw new Error('Too many MyJobMag redirects');
    const next=new URL(r.headers.get('location')||'',u);
@@ -119,7 +119,7 @@ function isRemoteText(value=''){
 async function fetchJson(url,label){
  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),15000);
  try{
-  const r=await fetch(url,{signal:ctrl.signal,headers:{Accept:'application/json','User-Agent':'FindjobNG/2.2 (+https://findjob.ng; public employer career feed)'}});
+  const r=await fetch(url,{signal:ctrl.signal,headers:{Accept:'application/json','User-Agent':'FindJobAfrica/2.2 (+https://findjobafrica.com; public employer career feed)'}});
   if(!r.ok)throw new Error(`${label} HTTP ${r.status}`);
   return await r.json();
  }finally{clearTimeout(timer);}

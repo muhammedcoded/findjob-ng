@@ -40,7 +40,7 @@ create table if not exists public.site_settings (
  key text primary key, value text not null default ''
 );
 insert into public.site_settings(key,value) values
- ('ai_writer_url',''),('adsense_client',''),('site_title','Findjob.ng'),('auto_sync','true')
+ ('ai_writer_url',''),('adsense_client',''),('site_title','FindJobAfrica.com'),('auto_sync','true')
 on conflict(key) do nothing;
 create table if not exists public.sync_runs (
  id uuid primary key default gen_random_uuid(),triggered_by text not null,result jsonb not null,created_at timestamptz not null default now()

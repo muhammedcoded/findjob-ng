@@ -1,4 +1,4 @@
-# Findjob.ng v2.6.0 deployment notes
+# FindJobAfrica.com v2.6.0 deployment notes
 
 ## What changed
 
@@ -91,7 +91,7 @@ Candidate search credits are stored and decremented only when results are return
 
 ## Employer service scope
 
-The website automatically gives approved featured employer listings priority in Findjob.ng job feeds. Email, partner-site and social promotion are manually coordinated by the Findjob.ng team, not automatically sent by the app. Candidate search credits are tracked and consumed only when opt-in candidate profiles are returned. The public candidate signup/CV onboarding flow is not included yet, so populate the opt-in candidate directory before advertising candidate search as immediately available.
+The website automatically gives approved featured employer listings priority in FindJobAfrica.com job feeds. Email, partner-site and social promotion are manually coordinated by the FindJobAfrica.com team, not automatically sent by the app. Candidate search credits are tracked and consumed only when opt-in candidate profiles are returned. The public candidate signup/CV onboarding flow is not included yet, so populate the opt-in candidate directory before advertising candidate search as immediately available.
 
 
 ## v2.6.0: employer URLs, internal application forms and resume review
@@ -138,7 +138,7 @@ Test wallet top-up and Unlimited subscription with Paystack test credentials. Co
 
 When an employer creates a job, they can choose:
 
-- Findjob.ng internal form: first name, middle name, last name, email and phone are collected, with optional CV, cover letter, education, work experience and up to five employer-defined questions.
+- FindJobAfrica.com internal form: first name, middle name, last name, email and phone are collected, with optional CV, cover letter, education, work experience and up to five employer-defined questions.
 - External application: the employer supplies their own email address or direct application URL.
 
 CV upload accepts PDF and DOCX up to 5 MB and is stored in a private bucket. Employers can see their own applications in the dashboard, download individual CVs, export application details to `.xlsx`, and download a ZIP of CV files. Application records and CV downloads are restricted to the employer that owns the vacancy.

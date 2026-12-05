@@ -11,10 +11,10 @@ create index if not exists content_pub_idx on public.content(kind,status,publish
 alter table public.content enable row level security;
 revoke all on public.content from anon,authenticated;
 insert into public.site_settings(key,value) values
- ('site_title','Findjob.ng'),('site_description','Latest jobs in Nigeria, updated regularly.'),
+ ('site_title','FindJobAfrica.com'),('site_description','Discover jobs in Nigeria and across Africa. Explore opportunities by country, find trusted employers and apply directly with FindJobAfrica.com.'),
  ('logo_url',''),('favicon_url',''),('footer_text','Findjob.ng is an independent job discovery platform by Remscorp Innovative Technologies.'),
  ('footer_links','[{"label":"About Us","url":"/about"},{"label":"Contact","url":"/contact"},{"label":"Blog","url":"/blog"},{"label":"Privacy","url":"/privacy"},{"label":"Terms","url":"/terms"}]'),
- ('contact_email','job-submission@findjob.ng'),('google_site_verification',''),('ga_measurement_id',''),
+ ('contact_email','jobs@findjobafrica.com'),('google_site_verification',''),('ga_measurement_id',''),
  ('header_code',''),('footer_code',''),('sync_interval_minutes','180'),('auto_sync','true'),('robots_extra','')
 on conflict(key) do nothing;
 insert into public.content(kind,title,slug,body,summary,status,author_email,published_at)

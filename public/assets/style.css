@@ -85,7 +85,7 @@ body.staff-route .editor-form input,body.staff-route .editor-form textarea,body.
 }
 
 
-/* Findjob.ng v2.3: full-page content, dark footer, ad inventory and metrics */
+/* FindJobAfrica v2.3: full-page content, dark footer, ad inventory and metrics */
 .center-ad-wrap:empty{display:none}.center-ad-wrap{padding-top:18px}.center-ad-wrap .adunit{width:100%;min-height:90px}.center-ad-wrap .banner img{width:100%;max-height:180px;object-fit:contain;background:#fff}
 .adunit{margin:12px 0}.adunit .adlabel{font-size:9px;letter-spacing:.08em;color:#819286;text-align:center;margin-bottom:5px}.adunit.banner img{display:block;width:100%;height:auto;max-height:260px;object-fit:contain;border-radius:7px}.ad-placeholder{min-height:120px;border:1px dashed #b9cabb;background:#f7fbf8;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#6b806f;text-align:center;padding:12px}.ad-placeholder span{font-size:24px}.ad-placeholder small{font-size:10px}
 .footer{background:#063d27;color:#e8f4eb;margin-top:48px;padding:42px 0 30px}.footer-grid{display:grid;grid-template-columns:2fr 1fr 1.2fr;gap:38px;align-items:start}.footer-logo{display:inline-block;color:#fff;font-size:25px;font-weight:850;text-decoration:none;letter-spacing:-.04em}.footer-about p,.footer-contact p{max-width:440px;color:#c4d9ca;font-size:13px;line-height:1.8}.footer-about small{display:block;margin-top:18px;color:#9eb9a7;font-size:11px}.footer h3{margin:5px 0 14px;color:#fff;font-size:14px}.footer nav{display:grid;gap:11px;align-items:start}.footer nav a,.footer-contact a{color:#d6e9db;text-decoration:none;font-size:12px}.footer nav a:hover,.footer-contact a:hover{color:#fff;text-decoration:underline}.footer-contact a{font-weight:750}
@@ -272,3 +272,31 @@ body.employer-route .rich-editor ul,body.employer-route .rich-editor ol{padding-
 
 /* v2.6.18 public content, advertising and category usability */
 #categories h3{padding:0;border-bottom:1px solid #e6eee8}#categories-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;padding:16px 15px;border:0;background:#fff;color:#173d27;font-weight:800;text-align:left}#categories-toggle span{color:#087a43;font-size:18px;transition:transform .2s}#categories-toggle[aria-expanded="false"] span{transform:rotate(-90deg)}#category-list.is-collapsed{display:none!important}.pricing-card .secondary-cta,.pricing-card .pricing-cta{background:#087a43!important;color:#fff!important}.pricing-card .secondary-cta:hover,.pricing-card .pricing-cta:hover{background:#056536!important;color:#fff!important}.content-static-page .content-body{max-width:850px}.content-static-page .content-body h3{margin-top:26px;color:#075d35}.content-static-page .content-body p{line-height:1.85}.content-static-page .content-body a{color:#087a43;text-decoration:underline}.job-list-inline-ad{margin:16px;border-radius:10px}.job-list-inline-ad .adunit{margin:0}.footer-about p{max-width:520px}.footer-state-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.ad-manager-item .ad-item-actions .danger{background:#fff7f7;color:#a82032;border-color:#efcbd1}@media(max-width:900px){.footer-state-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:590px){.footer-state-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* FindJobAfrica country explorer */
+.country-explorer{margin:24px auto 22px;padding:22px 24px 24px;border:1px solid #e1ece4;border-radius:18px;background:linear-gradient(135deg,#ffffff 0%,#f2faf4 100%);box-shadow:0 12px 32px rgba(8,90,50,.08);overflow:hidden}
+.country-explorer-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:17px}
+.country-explorer-heading .eyebrow{color:#087744;font-size:11px;font-weight:850;letter-spacing:.12em}
+.country-explorer-heading h2{margin:5px 0 4px;color:#173d28;font-size:clamp(21px,2.4vw,29px)}
+.country-explorer-heading p{margin:0;color:#65786b;font-size:14px}
+.country-explorer-arrow{display:grid;place-items:center;flex:0 0 44px;height:44px;border-radius:50%;background:#e3f4e8;color:#087744;font-size:24px;box-shadow:0 5px 15px #08774420;animation:countryArrow 2s ease-in-out infinite}
+.country-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.country-tab{display:flex;align-items:center;gap:10px;min-width:0;padding:12px 14px;border:1px solid #dce9df;border-radius:12px;background:#fff;color:#244b34;text-align:left;font-weight:750;box-shadow:0 4px 12px rgba(10,70,40,.045);cursor:pointer;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease,background .2s ease;animation:countryRise .45s both;animation-delay:calc(var(--tab-index,0)*12ms)}
+.country-tab:hover{transform:translateY(-3px);border-color:#83c99b;box-shadow:0 10px 22px rgba(8,90,50,.12)}
+.country-tab.active{border-color:#087744;background:#eaf7ee;color:#075b35;box-shadow:0 0 0 2px #08774412,0 8px 18px #08774418}
+.country-flag{font-size:20px;line-height:1}.country-tab-arrow{margin-left:auto;color:#087744;font-size:18px;transition:transform .2s}.country-tab:hover .country-tab-arrow{transform:translateX(4px)}
+.data-attribution{margin:18px 0;color:#68796d;font-size:12px}.data-attribution a{color:#087744;font-weight:700}
+.external-job .job-name-text{display:block;color:#075b35;font-size:16px;margin:2px 0 8px}
+@keyframes countryRise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}@keyframes countryArrow{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+@media(max-width:650px){.country-explorer{padding:16px;margin:16px auto}.country-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.country-tab{padding:10px;font-size:13px}.country-explorer-heading{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){.country-tab,.country-explorer-arrow{animation:none;transition:none}}
+/* FindJobAfrica rebrand refinements */
+#site-brand-text{font-weight:850;letter-spacing:-.035em}#site-brand-text span{color:#087744}
+
+/* v2.6.21 FindJobAfrica brand mark */
+.logo-icon{font-size:17px;font-weight:950;letter-spacing:-1.2px}.logo-icon span{color:#fff}
+
+/* v2.6.22 brand mark and responsive header */
+.brand-mark{width:42px;height:42px;display:block;flex:0 0 42px;border-radius:12px;object-fit:contain;box-shadow:0 4px 12px rgba(5,91,53,.12)}
+.logo{gap:10px}.logo #site-brand-text{font-size:24px;font-weight:850;letter-spacing:-.045em;color:#102c1d}.logo #site-brand-text span{color:#087744}
+@media(max-width:590px){.brand-mark{width:36px;height:36px;flex-basis:36px}.logo #site-brand-text{font-size:21px}}
