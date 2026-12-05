@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="FindJobAfrica mark">
- <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#087b48"/><stop offset="1" stop-color="#064d31"/></linearGradient></defs>
- <rect width="64" height="64" rx="17" fill="url(#g)"/>
- <path d="M17 15h30v8H26v7h18v8H26v12h-9z" fill="#fff"/>
- <path d="M43 38h5v12h-5z" fill="#a7f36f"/>
- <circle cx="45.5" cy="31" r="3.5" fill="#a7f36f"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="FindJobAfrica mark"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16b957"/><stop offset="1" stop-color="#056638"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="18" fill="url(#g)"/><path d="M18 21h28v25H18z" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/><path d="M25 21v-4a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v4M18 30h28M29 30v4h6v-4" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M41 43l4 4 8-9" fill="none" stroke="#b7ff7b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
