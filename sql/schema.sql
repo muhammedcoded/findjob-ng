@@ -21,7 +21,7 @@ create index if not exists jobs_category_idx on public.jobs(category,status);
 create index if not exists jobs_source_idx on public.jobs(source_key,external_id);
 create table if not exists public.sources (
  source_key text primary key, title text not null, enabled boolean not null default false,
- auto_publish boolean not null default false, last_checked_at timestamptz,
+ auto_publish boolean not null default false, feed_url text, source_country text, source_code text, last_checked_at timestamptz,
  last_error text, last_imported integer not null default 0
 );
 insert into public.sources(source_key,title,enabled,auto_publish) values

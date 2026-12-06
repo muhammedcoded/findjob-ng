@@ -31,3 +31,6 @@ test('Jobiba worldwide feed country matching only assigns the six intended marke
  assert.equal(jobibaCountryCode('Lagos, Nigeria'),'');
  assert.equal(jobibaCountryCode('Remote, Africa'),'');
 });
+
+import {COUNTRY_SOURCE_KEYS,ADAPTERS} from '../sources.mjs';
+test('all sixteen approved countries have individual Admin feed adapters',()=>{assert.equal(Object.keys(COUNTRY_SOURCE_KEYS).length,16);for(const code of ['NG','GH','ZA','KE','UG','TZ','RW','EG','MA','TN','ET','ZM','ZW','CI','CM','SN']){assert.equal(COUNTRY_SOURCE_KEYS[code],`country_${code.toLowerCase()}`);assert.equal(typeof ADAPTERS[COUNTRY_SOURCE_KEYS[code]],'function');}});

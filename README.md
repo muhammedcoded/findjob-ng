@@ -222,3 +222,14 @@ For Uganda, Tanzania, Rwanda, Egypt, Morocco, Tunisia, Ethiopia, Zambia, Zimbabw
 The African RSS importer now checks Jobiba's free worldwide XML feed and imports only records whose location explicitly names Tanzania, Rwanda, Egypt, Tunisia, Ethiopia or Zimbabwe. It follows Jobiba's Atom pagination link for up to six pages per scheduled run, keeps Jobiba IDs namespaced, and adds Jobiba attribution to imported job details. Jobiba application destinations remain Jobiba-hosted and must be reviewed before publication. The feed is documented as free for listing jobs on your site: https://jobiba.com/job-feeds.
 
 Jobwatch and YubHub are not configured as import sources: their published terms do not provide clear permission for FindJobAfrica to republish their listings without further written approval.
+
+
+## v2.6.35 country source controls
+
+Run `sql/upgrade-v2.6.35-country-source-manager.sql` once in Supabase SQL Editor before deploying this release. It adds individual source records for the 16 approved countries and adds `feed_url`, `source_country`, and `source_code` to the `sources` table.
+
+Admin → Job Sources now provides one independent RSS/Atom/JSON URL, enable toggle, automatic-publishing toggle, fetch status, and manual fetch button for each country. Save a valid provider feed URL and enable the country source before using its individual Fetch button. Empty feed URLs are intentionally left blank rather than populated with guessed endpoints.
+
+Country feeds automatically publish records only when the feed contains a valid application destination. Records without a valid application URL are skipped instead of being placed in Pending Review. Worldwide remote ATS jobs remain restricted to roles that explicitly accept worldwide applicants and provide an employer-hosted application URL.
+
+Staff login now returns a clear 401 credential warning for incorrect username/email or password instead of surfacing a generic server error. Country listings include a Back to country selection control and the homepage hero includes a Browse jobs by country link.
