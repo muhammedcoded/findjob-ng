@@ -47,3 +47,15 @@ test('extracts Gmail application addresses when they are stated in application i
  const body='<h2>Method of Application</h2><p>Send your CV to hiringteam@gmail.com to apply.</p>';
  assert.equal(extractApplicationDestination(body,'Support Officer'),'mailto:hiringteam@gmail.com');
 });
+
+test('normalizes MyJobMag Ghana vacancies with country code and local eligibility',()=>{
+ const j=normalizeJob({title:'Finance Officer',company:'Example Ghana',location:'Accra, Ghana',description:'A detailed role description with sufficient information for applicants and responsibilities.',source_url:'https://www.myjobmagghana.com/jobs/example',apply_url:'https://employer.example/apply',source_key:'myjobmag',external_id:'GH:example',country_code:'GH'});
+ assert.equal(j.country_code,'GH');
+ assert.equal(j.location,'Accra, Ghana');
+ assert.equal(j.eligibility,'restricted');
+});
+test('keeps Nigerian MyJobMag eligibility unchanged',()=>{
+ const j=normalizeJob({title:'Finance Officer',company:'Example Nigeria',location:'Lagos, Nigeria',description:'A detailed role description with sufficient information for applicants and responsibilities.',source_url:'https://www.myjobmag.com/jobs/example',apply_url:'https://employer.example/apply',source_key:'myjobmag',external_id:'example',country_code:'NG'});
+ assert.equal(j.country_code,'NG');
+ assert.equal(j.eligibility,'nigeria');
+});

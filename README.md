@@ -208,3 +208,17 @@ The public country selector is intentionally limited to 16 launch markets. See `
 
 ## African job feed imports (v2.6.27)
 See `UPGRADE-v2.6.27-africa-job-feeds.md` for the Supabase migration, country-specific Railway feed variables, editorial review workflow and source-permission requirements. African partner feeds are opt-in and are not live until valid provider feed URLs are configured.
+
+
+## African job import coverage (v2.6.32)
+
+The scheduled MyJobMag importer now reads the Nigeria, Ghana, Kenya and South Africa editions. Ghana, Kenya and South Africa feed pages are listed by MyJobMag. Optional direct-feed overrides are available as `MYJOBMAG_GH_FEED_URL`, `MYJOBMAG_KE_FEED_URL` and `MYJOBMAG_ZA_FEED_URL` in Railway. South Africa also has a Jobiba XML feed fallback when the African RSS source is enabled. All imported jobs retain their source and country code and enter admin review.
+
+For Uganda, Tanzania, Rwanda, Egypt, Morocco, Tunisia, Ethiopia, Zambia, Zimbabwe, Côte d'Ivoire, Cameroon and Senegal, configure provider-approved feed URLs using `AFRICA_<ISO_CODE>_RSS_URLS`. The importer accepts comma-separated HTTPS RSS, Atom or JSON Feed URLs. A job-board homepage is not a feed. Obtain commercial republication permission before adding a provider.
+
+
+## v2.6.34 additional African feed
+
+The African RSS importer now checks Jobiba's free worldwide XML feed and imports only records whose location explicitly names Tanzania, Rwanda, Egypt, Tunisia, Ethiopia or Zimbabwe. It follows Jobiba's Atom pagination link for up to six pages per scheduled run, keeps Jobiba IDs namespaced, and adds Jobiba attribution to imported job details. Jobiba application destinations remain Jobiba-hosted and must be reviewed before publication. The feed is documented as free for listing jobs on your site: https://jobiba.com/job-feeds.
+
+Jobwatch and YubHub are not configured as import sources: their published terms do not provide clear permission for FindJobAfrica to republish their listings without further written approval.

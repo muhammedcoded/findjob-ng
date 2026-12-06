@@ -1,7 +1,7 @@
 import {db} from './db.mjs';
 import {normalizeJob,parseRss,xmlField,urlOk,applicationUrlOk,clean,textFromHtml,sanitizeDescriptionHtml,extractApplicationDestination,fingerprint,eligibility} from './lib.mjs';
 
-const allowedMyJobMagHosts=new Set(['www.myjobmag.com','myjobmag.com']);
+const allowedMyJobMagHosts=new Set(['www.myjobmag.com','myjobmag.com','www.myjobmagghana.com','myjobmagghana.com','www.myjobmag.co.ke','myjobmag.co.ke','www.myjobmag.co.za','myjobmag.co.za']);
 
 async function fetchMyJobMag(url,accept='text/html',redirects=0){
  const u=new URL(url);
@@ -57,7 +57,7 @@ function applicationFromHtml(html,title){
  }
  return '';
 }
-export function parseMyJobMagDetail(html,rawTitle,sourceUrl){
+export function parseMyJobMagDetail(html,rawTitle,sourceUrl,defaultLocation='Nigeria'){
  const h=[...String(html).matchAll(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/gi)];
  const target=norm(rawTitle);
  const start=h.find(x=>{const t=norm(x[2]);return t===target||t.includes(target)||target.includes(t);});
@@ -75,7 +75,7 @@ export function parseMyJobMagDetail(html,rawTitle,sourceUrl){
  const beforeHeading=textFromHtml(String(html).slice(Math.max(0,startAt-5000),startAt));
  const expiryText=beforeHeading.match(/Expires\s*:\s*([^\n]+)/i)?.[1]?.trim()||'';
  const expires_at=expiryText&&!/not specified|not available|none/i.test(expiryText)&&!Number.isNaN(Date.parse(expiryText))?new Date(expiryText).toISOString():null;
- const location=extractMeta(section,'Location')||'Nigeria';
+ const location=extractMeta(section,'Location')||defaultLocation;
  const description=sanitizeDescriptionHtml(section,26000);
  if(!description||textFromHtml(description).length<120)return null;
  return {title:details.title,company:details.company,location,description,apply_url:applicationUrlOk(appUrl)?appUrl:'',source_url:sourceUrl,expires_at};
@@ -88,19 +88,39 @@ async function mapLimit(items,limit,fn){
  return out;
 }
 export async function fromMyJobMag(){
- const xml=await fetchMyJobMag('https://www.myjobmag.com/feeds/ng/jobsxml.xml','application/rss+xml, application/xml, text/xml');
- const items=parseRss(xml);
- const enriched=await mapLimit(items,4,async item=>{
-  let details=null;
-  try{const html=await fetchMyJobMag(item.link);details=parseMyJobMagDetail(html,item.title,item.link);}catch(e){console.warn('MyJobMag detail fetch skipped',item.link,String(e.message).slice(0,120));}
-  const split=titleCompany(item.title);
-  return normalizeJob({
-   title:details?.title||split.title,company:details?.company||split.company,location:details?.location||'Nigeria',
-   description:details?.description||item.description,source_url:item.link,apply_url:details?.apply_url||'',expires_at:details?.expires_at||null,
-   source_key:'myjobmag',external_id:item.guid||item.link,posted_at:item.pubDate
-  });
- });
- return enriched.filter(Boolean);
+ const editions=[
+  {code:'NG',country:'Nigeria',host:'https://www.myjobmag.com',feed:'https://www.myjobmag.com/feeds/ng/jobsxml.xml'},
+  {code:'GH',country:'Ghana',host:'https://www.myjobmagghana.com',feed:process.env.MYJOBMAG_GH_FEED_URL||'https://www.myjobmagghana.com/feeds/gh/jobsxml.xml'},
+  {code:'KE',country:'Kenya',host:'https://www.myjobmag.co.ke',feed:process.env.MYJOBMAG_KE_FEED_URL||'https://www.myjobmag.co.ke/feeds/ke/jobsxml.xml'},
+  {code:'ZA',country:'South Africa',host:'https://www.myjobmag.co.za',feed:process.env.MYJOBMAG_ZA_FEED_URL||'https://www.myjobmag.co.za/feeds/za/jobsxml.xml'}
+ ];
+ const all=[];
+ for(const edition of editions){
+  try{
+   const xml=await fetchMyJobMag(edition.feed,'application/rss+xml, application/xml, text/xml');
+   const items=parseRss(xml);
+   const enriched=await mapLimit(items,4,async item=>{
+    let details=null;
+    try{
+     const link=new URL(item.link);
+     if(!allowedMyJobMagHosts.has(link.hostname))throw new Error('Job link is outside approved MyJobMag editions');
+     const html=await fetchMyJobMag(item.link);
+     details=parseMyJobMagDetail(html,item.title,item.link,edition.country);
+    }catch(e){console.warn(`MyJobMag ${edition.code} detail fetch skipped`,item.link,String(e.message).slice(0,120));}
+    const split=titleCompany(item.title);
+    return normalizeJob({
+     title:details?.title||split.title,company:details?.company||split.company,location:details?.location||edition.country,
+     description:details?.description||item.description,source_url:item.link,apply_url:details?.apply_url||'',expires_at:details?.expires_at||null,
+     source_key:'myjobmag',external_id:edition.code==='NG'?(item.guid||item.link):`${edition.code}:${item.guid||item.link}`,posted_at:item.pubDate,country_code:edition.code
+    });
+   });
+   all.push(...enriched.filter(Boolean));
+  }catch(e){
+   if(edition.code==='NG')throw e;
+   console.warn(`MyJobMag ${edition.code} feed unavailable`,String(e.message).slice(0,180));
+  }
+ }
+ return [...new Map(all.map(j=>[j.external_id,j])).values()];
 }
 function listEnv(name,fallback=''){
  return String(process.env[name]??fallback).split(',').map(x=>x.trim().toLowerCase()).filter(Boolean).slice(0,30);
@@ -184,9 +204,16 @@ const AFRICA_MARKETS={GH:'Ghana',ZA:'South Africa',KE:'Kenya',UG:'Uganda',TZ:'Ta
 function safeFeedUrl(raw){try{const u=new URL(raw);return u.protocol==='https:'&&!u.username&&!u.password&&!['localhost','127.0.0.1','0.0.0.0'].includes(u.hostname)&&!/^\d{1,3}(\.\d{1,3}){3}$/.test(u.hostname)?u.href:'';}catch{return ''}}
 async function fetchAfricaFeed(url){const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000);try{const r=await fetch(url,{signal:ctrl.signal,redirect:'error',headers:{Accept:'application/rss+xml, application/atom+xml, application/feed+json, application/json, application/xml, text/xml','User-Agent':'FindJobAfrica/2.6 (+https://findjobafrica.com; publisher feed importer)'}});if(!r.ok)throw new Error(`Feed HTTP ${r.status}`);return {body:(await r.text()).slice(0,2200000),type:r.headers.get('content-type')||''};}finally{clearTimeout(timer)}}
 function feedRecords(body,type){if(/json/i.test(type)||/^\s*[\[{]/.test(body)){try{const x=JSON.parse(body);const rows=Array.isArray(x)?x:(x.items||x.jobs||x.data||[]);return rows.map(j=>({title:clean(j.title||j.name,180),description:j.content_html||j.description_html||j.description||j.summary||'',link:j.url||j.external_url||j.link||j.job_url||'',guid:j.id||j.guid||j.url||'',pubDate:j.date_published||j.datePosted||j.pubDate||j.created_at||''}));}catch{}}
+ const jobNodes=[...String(body).matchAll(/<job(?:\s[^>]*)?>([\s\S]*?)<\/job>/gi)];
+ if(jobNodes.length)return jobNodes.map(m=>{const x=m[1];return {title:clean(xmlField(x,'title'),180),description:xmlField(x,'description'),link:clean(xmlField(x,'url'),1000),guid:clean(xmlField(x,'id'),200),pubDate:clean(xmlField(x,'date_posted')||xmlField(x,'pubDate'),120),apply_url:clean(xmlField(x,'apply_url'),1000),company:clean(xmlField(x,'company'),130),location:clean(xmlField(x,'location'),180)};}).filter(x=>x.title&&urlOk(x.link)); 
  const atom=[...String(body).matchAll(/<entry(?:\s[^>]*)?>([\s\S]*?)<\/entry>/gi)];if(atom.length)return atom.map(m=>{const x=m[1],link=[...x.matchAll(/<link\b[^>]*href=[\"']([^\"']+)[\"'][^>]*\/?\s*>/gi)].map(a=>a[1]).find(Boolean)||'';return {title:clean(xmlField(x,'title'),180),description:xmlField(x,'content')||xmlField(x,'summary')||'',link,guid:xmlField(x,'id')||link,pubDate:xmlField(x,'published')||xmlField(x,'updated')||''};});
  const items=String(body).match(/<item(?:\s[^>]*)?>[\s\S]*?<\/item>/gi)||[];return items.map(x=>({title:clean(xmlField(x,'title'),180),description:xmlField(x,'content:encoded')||xmlField(x,'description')||'',link:clean(xmlField(x,'link')||xmlField(x,'guid'),1000),guid:clean(xmlField(x,'guid'),1000),pubDate:clean(xmlField(x,'pubDate')||xmlField(x,'dc:date'),120)})).filter(x=>x.title&&urlOk(x.link));}
-export async function fromAfricaRss(){const out=[],errors=[];for(const [code,country] of Object.entries(AFRICA_MARKETS)){const urls=String(process.env[`AFRICA_${code}_RSS_URLS`]||'').split(',').map(safeFeedUrl).filter(Boolean).slice(0,5);for(const url of urls){try{const {body,type}=await fetchAfricaFeed(url);for(const item of feedRecords(body,type).slice(0,100)){if(!item.title||!urlOk(item.link))continue;const description=sanitizeDescriptionHtml(item.description||'',24000);const company=(item.title.match(/\s+at\s+(.+)$/i)||[])[1]||'Employer not specified';const title=item.title.replace(/\s+at\s+.+$/i,'').trim();const job=normalizeJob({title,company,location:country,description,source_url:item.link,apply_url:extractApplicationDestination(description,title),source_key:'africa_rss',external_id:`${code}:${item.guid||item.link}`,posted_at:item.pubDate,country_code:code});if(job)out.push(job);}}catch(e){errors.push(`${code}: ${String(e.message).slice(0,130)}`);}}}if(!out.length&&errors.length)throw new Error(errors.slice(0,8).join('; '));return [...new Map(out.map(j=>[j.external_id,j])).values()];}
+const JOBIBA_GLOBAL_COUNTRIES={TZ:{name:'Tanzania',aliases:['tanzania','united republic of tanzania']},RW:{name:'Rwanda',aliases:['rwanda']},EG:{name:'Egypt',aliases:['egypt']},TN:{name:'Tunisia',aliases:['tunisia']},ET:{name:'Ethiopia',aliases:['ethiopia']},ZW:{name:'Zimbabwe',aliases:['zimbabwe']}};
+export function jobibaCountryCode(location=''){const value=String(location||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase();for(const [code,entry] of Object.entries(JOBIBA_GLOBAL_COUNTRIES)){if(entry.aliases.some(alias=>value.includes(alias)))return code;}return '';}
+function jobibaNextUrl(body){const m=String(body).match(/<atom:link\b(?=[^>]*rel=[\"']next[\"'])(?=[^>]*href=[\"']([^\"']+)[\"'])[^>]*\/?\s*>/i);if(!m)return '';try{const u=new URL(m[1]);return u.protocol==='https:'&&u.hostname==='jobiba.com'&&u.pathname.startsWith('/feed/')?u.href:'';}catch{return '';}}
+async function fetchJobibaGlobal(){const jobs=[],seen=new Set();let url='https://jobiba.com/feed.xml';for(let page=0;page<6&&url;page++){const {body,type}=await fetchAfricaFeed(url);if(!/xml|rss|atom|text\//i.test(type)&&!body.includes('<source'))throw new Error('Jobiba returned an unexpected feed format');for(const item of feedRecords(body,'application/xml')){const code=jobibaCountryCode(item.location);if(!code||!item.title||!urlOk(item.link))continue;const id=item.guid||item.link;if(seen.has(id))continue;seen.add(id);jobs.push({...item,country_code:code});}url=jobibaNextUrl(body);}return jobs;}
+export async function fromAfricaRss(){const out=[],errors=[];try{for(const item of await fetchJobibaGlobal()){const code=item.country_code,country=JOBIBA_GLOBAL_COUNTRIES[code].name,description=sanitizeDescriptionHtml(item.description||'',24000),title=item.title.replace(/\s+at\s+.+$/i,'').trim();const job=normalizeJob({title,company:item.company||'Employer not specified',location:item.location||country,description,source_url:item.link,apply_url:item.apply_url||'',source_key:'africa_rss',external_id:`JOBIBA:${item.guid||item.link}`,posted_at:item.pubDate,country_code:code});if(job)out.push(job);}}catch(e){errors.push(`Jobiba global feed: ${String(e.message).slice(0,150)}`);}
+ for(const [code,country] of Object.entries(AFRICA_MARKETS)){const configured=String(process.env[`AFRICA_${code}_RSS_URLS`]||'').split(',').map(safeFeedUrl).filter(Boolean);if(code==='ZA'&&!configured.length)configured.push('https://jobiba.com/feeds/za/feed.xml');if(code==='MA'&&!configured.length)configured.push('https://www.dreamjob.ma/feed/');const urls=configured.slice(0,5);for(const url of urls){try{const {body,type}=await fetchAfricaFeed(url);for(const item of feedRecords(body,type).slice(0,100)){if(!item.title||!urlOk(item.link))continue;const description=sanitizeDescriptionHtml(item.description||'',24000);const company=item.company||(item.title.match(/\s+at\s+(.+)$/i)||[])[1]||'Employer not specified';const title=item.title.replace(/\s+at\s+.+$/i,'').trim();const job=normalizeJob({title,company,location:item.location||country,description,source_url:item.link,apply_url:item.apply_url||extractApplicationDestination(description,title),source_key:'africa_rss',external_id:`${code}:${item.guid||item.link}`,posted_at:item.pubDate,country_code:code});if(job)out.push(job);}}catch(e){errors.push(`${code}: ${String(e.message).slice(0,130)}`);}}}if(!out.length&&errors.length)throw new Error(errors.slice(0,8).join('; '));return [...new Map(out.map(j=>[j.external_id,j])).values()];}
 
 export const ADAPTERS={myjobmag:fromMyJobMag,remote_ats:fromFreeRemoteAts,africa_rss:fromAfricaRss};
 let running=false;

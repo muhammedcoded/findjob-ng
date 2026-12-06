@@ -349,3 +349,14 @@ body.employer-route .rich-editor ul,body.employer-route .rich-editor ol{padding-
 /* v2.6.30: keep selected-country job headings on-brand green */
 .feedbar h2{color:#07532f!important}
 .feedbar h2 .live-dot{background:#16a05a!important;box-shadow:0 0 0 4px #08774418!important}
+
+/* v2.6.31 requested navigation, country selection and blog ad rails */
+body.landing-home-route #categories{display:none!important}
+body.blog-route .columns{display:grid!important;grid-template-columns:minmax(170px,200px) minmax(0,1fr) minmax(190px,230px);gap:18px;width:min(100% - 40px,1400px);max-width:1400px;padding-top:22px}
+body.blog-route .left-column,body.blog-route .right-column{display:block!important;min-width:0}
+body.blog-route #content.panel{min-width:0}
+body.blog-route .categories{display:block!important}
+body.blog-route #categories-toggle{width:100%;display:flex;align-items:center;text-align:left;background:transparent;border:0;color:#163d28;font-weight:750}
+body.blog-route .right-column{display:flex!important;flex-direction:column;gap:14px}
+.local-price-estimate{display:block;margin-top:5px;color:#52705d;font-size:12px;font-weight:650}
+@media(max-width:850px){body.blog-route .columns{grid-template-columns:1fr}body.blog-route .left-column,body.blog-route .right-column{display:none!important}}

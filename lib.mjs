@@ -167,7 +167,7 @@ export function normalizeJob({title,company,location,description,apply_url,sourc
  const apply=(suppliedApply&&applicationUrlOk(suppliedApply)&&!(sourceListing&&suppliedApply===source)?suppliedApply:extractApplicationDestination(safeDescription,title));
  if(!title||title.length<5||!urlOk(source)||!applicationUrlOk(apply))return null;
  let available=eligibility([location,textFromHtml(safeDescription).slice(0,1800),title].join(' '));
- if(source_key==='myjobmag')available='nigeria';
+ if(source_key==='myjobmag')available=String(country_code||'NG').toUpperCase()==='NG'?'nigeria':'restricted';
  if(source_key==='remote_ats'){
   const evidence=[location,textFromHtml(safeDescription).slice(0,9000)].join(' ');
   if(!remote||eligibility(evidence)!=='global')return null;

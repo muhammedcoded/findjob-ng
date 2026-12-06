@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {normalizeJob,sanitizeDescriptionHtml,textFromHtml} from '../lib.mjs';
+import {jobibaCountryCode} from '../sources.mjs';
 
 test('African feed imports retain country codes and safe normalized descriptions',()=>{
  const job=normalizeJob({title:'Finance Officer',company:'Example Employer',location:'Ghana',description:'<h2>Responsibilities</h2><p>Manage monthly reporting.</p><script>alert(1)</script><p>Subscribe to our newsletter</p>',source_url:'https://jobs.example.org/finance-officer',apply_url:'https://careers.example.org/apply/123',source_key:'africa_rss',external_id:'GH:123',country_code:'GH'});
@@ -17,4 +18,16 @@ test('description cleanup preserves readable paragraphs and bullet lists',()=>{
  assert.match(text,/Prepare reports/);
  assert.match(text,/Reconcile accounts/);
  assert.doesNotMatch(text,/Share this job/i);
+});
+
+
+test('Jobiba worldwide feed country matching only assigns the six intended markets',()=>{
+ assert.equal(jobibaCountryCode('Dar es Salaam, Tanzania'),'TZ');
+ assert.equal(jobibaCountryCode('Kigali, Rwanda'),'RW');
+ assert.equal(jobibaCountryCode('Cairo, Egypt'),'EG');
+ assert.equal(jobibaCountryCode('Tunis, Tunisia'),'TN');
+ assert.equal(jobibaCountryCode('Addis Ababa, Ethiopia'),'ET');
+ assert.equal(jobibaCountryCode('Harare, Zimbabwe'),'ZW');
+ assert.equal(jobibaCountryCode('Lagos, Nigeria'),'');
+ assert.equal(jobibaCountryCode('Remote, Africa'),'');
 });
