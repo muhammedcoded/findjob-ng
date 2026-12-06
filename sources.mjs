@@ -222,18 +222,26 @@ export async function fromCountryFeed(src={}){
  const country=ALL_COUNTRY_MARKETS[code];
  const url=safeFeedUrl(src.feed_url||'');
  if(!country||!url)throw new Error(`Add a valid HTTPS RSS, Atom or JSON feed URL for ${country||'this country'} in Admin.`);
- const {body,type}=await fetchAfricaFeed(url);
- const items=feedRecords(body,type).slice(0,200),out=[];
- for(const item of items){
-  if(!item.title||!urlOk(item.link))continue;
-  const location=clean(item.location||country,180);
-  const description=sanitizeDescriptionHtml(item.description||'',24000);
-  const company=item.company||(item.title.match(/\s+at\s+(.+)$/i)||[])[1]||'Employer not specified';
-  const title=item.title.replace(/\s+at\s+.+$/i,'').trim();
-  const apply=item.apply_url||extractApplicationDestination(description,title);
-  const job=normalizeJob({title,company,location,description,source_url:item.link,apply_url:apply,source_key:src.source_key,external_id:`${code}:${item.guid||item.link}`,posted_at:item.pubDate,country_code:code});
-  if(job)out.push(job);
+ const urls=String(src.feed_url||'').split(/[\r\n,;]+/).map(safeFeedUrl).filter(Boolean).slice(0,5);
+ if(!urls.length)throw new Error(`Add at least one valid HTTPS RSS, Atom or JSON feed URL for ${country} in Admin.`);
+ const out=[],errors=[];
+ for(const feedUrl of urls){
+  try{
+   const {body,type}=await fetchAfricaFeed(feedUrl);
+   const items=feedRecords(body,type).slice(0,200);
+   for(const item of items){
+    if(!item.title||!urlOk(item.link))continue;
+    const location=clean(item.location||country,180);
+    const description=sanitizeDescriptionHtml(item.description||'',24000);
+    const company=item.company||(item.title.match(/\s+at\s+(.+)$/i)||[])[1]||'Employer not specified';
+    const title=item.title.replace(/\s+at\s+.+$/i,'').trim();
+    const apply=item.apply_url||extractApplicationDestination(description,title);
+    const job=normalizeJob({title,company,location,description,source_url:item.link,apply_url:apply,source_key:src.source_key,external_id:`${code}:${item.guid||item.link}`,posted_at:item.pubDate,country_code:code});
+    if(job)out.push(job);
+   }
+  }catch(e){errors.push(`${new URL(feedUrl).hostname}: ${String(e.message).slice(0,120)}`);}
  }
+ if(!out.length&&errors.length===urls.length)throw new Error(errors.join('; ').slice(0,480));
  return [...new Map(out.map(j=>[j.external_id,j])).values()];
 }
 const countryAdapters=Object.fromEntries(Object.values(COUNTRY_SOURCE_KEYS).map(key=>[key,fromCountryFeed]));

@@ -233,3 +233,12 @@ Admin → Job Sources now provides one independent RSS/Atom/JSON URL, enable tog
 Country feeds automatically publish records only when the feed contains a valid application destination. Records without a valid application URL are skipped instead of being placed in Pending Review. Worldwide remote ATS jobs remain restricted to roles that explicitly accept worldwide applicants and provide an employer-hosted application URL.
 
 Staff login now returns a clear 401 credential warning for incorrect username/email or password instead of surfacing a generic server error. Country listings include a Back to country selection control and the homepage hero includes a Browse jobs by country link.
+
+
+## v2.6.36 description cleanup and multi-feed country sources
+
+- The country selection heading now uses the lighter Raleway font at medium weight. The extra “Browse all 16 countries” button inside the country chooser has been removed; the existing hero shortcut remains.
+- Imported job descriptions are cleaned of malformed `class="read-sub-top">` fragments and repeated `>` markers. The same repair runs in the public detail renderer for already-stored jobs.
+- Each country's Admin feed field accepts up to five authorised HTTPS RSS, Atom or JSON feed URLs, one per line (commas and semicolons are also accepted). The importer tries each configured feed and combines the valid vacancies, while retaining country-specific source identity and duplicate checks.
+- No new SQL migration is required if `upgrade-v2.6.35-country-source-manager.sql` has already been applied. That migration is still required once if the 16 individual country source records do not exist.
+- A blank country feed field is intentional when no authorised provider feed has been confirmed. Add the provider's actual feed URL in Admin when available; do not paste the job-board homepage unless it is itself a feed endpoint.

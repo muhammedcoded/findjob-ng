@@ -50,6 +50,8 @@ export function applicationUrlOk(value){
 
 export function sanitizeDescriptionHtml(input='',max=30000){
  let html=normalizeEscapedMarkup(input).slice(0,max*3);
+ // Repair common malformed text fragments emitted by scraped job-board templates.
+ html=html.replace(/class\s*=\s*['\"]read-sub-top['\"]\s*>/gi,'').replace(/(^|[\r\n])\s*>{2,}\s*(?=[A-Za-z])/gm,'$1').replace(/(<(?:li|p|h[2-4])\b[^>]*>)\s*>{1,}\s*/gi,'$1');
  if(!/<[a-z][\s\S]*>/i.test(html)){
   const lines=html.replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean);
   const blocks=[];let bullets=[];
@@ -99,7 +101,7 @@ export function sanitizeDescriptionHtml(input='',max=30000){
   stack.push(tag);return `<${tag}>`;
  });
  for(let i=stack.length-1;i>=0;i--)html+=`</${stack[i]}>`;
- return html.trim().slice(0,max);
+ return html.replace(/>(?=>+[A-Za-z])/g,'').replace(/class\s*=\s*['\"]read-sub-top['\"]\s*>/gi,'').trim().slice(0,max);
 }
 
 export function extractApplicationDestination(description='',title=''){
