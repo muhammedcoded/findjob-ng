@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {classify,clean,slugify,normalizeJob,parseRss,urlOk,applicationUrlOk,sanitizeDescriptionHtml,extractApplicationDestination,fingerprint,eligibility,CATEGORIES} from '../lib.mjs';
+import {classify,clean,slugify,normalizeJob,parseRss,urlOk,applicationUrlOk,sanitizeDescriptionHtml,textFromHtml,extractApplicationDestination,fingerprint,eligibility,CATEGORIES} from '../lib.mjs';
 test('correct graduate category before bank',()=>assert.equal(classify('Access Bank Graduate Trainee'), 'Graduate Jobs'));
 test('technology detection',()=>assert.equal(classify('Senior React Developer'),'Technology Jobs'));
 test('remote category by location',()=>assert.equal(classify('Customer Support','','Remote'),'Remote Jobs'));
@@ -60,3 +60,5 @@ test('keeps Nigerian MyJobMag eligibility unchanged',()=>{
  assert.equal(j.country_code,'NG');
  assert.equal(j.eligibility,'nigeria');
 });
+
+test('cleans doubly escaped scraped HTML and orphaned class/id fragments',()=>{const html=sanitizeDescriptionHtml('&amp;lt;div id=\"printable\" class=\"job-description\"&amp;gt;\n&amp;lt;h2&amp;gt;Job Summary&amp;lt;/h2&amp;gt;\n&amp;lt;p&amp;gt;Manage office operations and staff records.&amp;lt;/p&amp;gt;');const text=textFromHtml(html);assert.match(text,/Job Summary/);assert.match(text,/Manage office operations/);assert.doesNotMatch(text,/printable|job-description|class=|id=/i);});

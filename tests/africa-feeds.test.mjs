@@ -32,5 +32,7 @@ test('Jobiba worldwide feed country matching only assigns the six intended marke
  assert.equal(jobibaCountryCode('Remote, Africa'),'');
 });
 
-import {COUNTRY_SOURCE_KEYS,ADAPTERS} from '../sources.mjs';
+import {COUNTRY_SOURCE_KEYS,ADAPTERS,countryFeedUrls} from '../sources.mjs';
+test('country Admin source accepts multiple newline-separated feed URLs',()=>{const urls=countryFeedUrls('https://jobs.example.org/rss\nhttps://careers.example.net/feed.xml');assert.deepEqual(urls,['https://jobs.example.org/rss','https://careers.example.net/feed.xml']);});
+test('country feed URL validation rejects non-HTTPS and local addresses',()=>{assert.deepEqual(countryFeedUrls('http://jobs.example.org/rss\nhttps://localhost/feed'),[]);});
 test('all sixteen approved countries have individual Admin feed adapters',()=>{assert.equal(Object.keys(COUNTRY_SOURCE_KEYS).length,16);for(const code of ['NG','GH','ZA','KE','UG','TZ','RW','EG','MA','TN','ET','ZM','ZW','CI','CM','SN']){assert.equal(COUNTRY_SOURCE_KEYS[code],`country_${code.toLowerCase()}`);assert.equal(typeof ADAPTERS[COUNTRY_SOURCE_KEYS[code]],'function');}});

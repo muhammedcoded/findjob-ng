@@ -12,7 +12,9 @@ export function decodeEntities(value=''){
 }
 
 export function normalizeEscapedMarkup(value=''){
- return decodeEntities(String(value??''))
+ let decoded=String(value??'');
+ for(let i=0;i<3;i++){const next=decodeEntities(decoded);if(next===decoded)break;decoded=next;}
+ return decoded
   .replace(/\\(?=<|>)/g,'')
   .replace(/\\n/g,'\n').replace(/\\r/g,'')
   .replace(/\\\s*(?=\r?\n)/g,'')
@@ -77,6 +79,10 @@ export function sanitizeDescriptionHtml(input='',max=30000){
   .replace(/Save\s+Share\s+Facebook\s+X\s+LinkedIn\s+Email\s+Copy link/gi,'')
   .replace(/<li\b[^>]*>\s*@(?:yahoo|outlook)\.com\s*<\/li>/gi,'')
   .replace(/(?:Advertisement|Sponsored Advertisement|Build your CV for free\.?|Subscribe to our newsletter|Get the latest jobs|Follow us on|Share this job|Report this job|Apply for this job now\.?)/gi,'')
+  // Remove orphaned tag attributes left behind by malformed or escaped source HTML.
+  .replace(/(^|[\r\n>])\s*>?\s*(?:id|class|style|data-[a-z0-9_-]+)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)\s*>?/gim,'$1')
+  .replace(/(?:^|\s)>?\s*(?:id|class|style|data-[a-z0-9_-]+)\s*=\s*(?:"[^"]*"|'[^']*')\s*>?/gim,' ')
+  .replace(/(^|[\r\n])\s*>+\s*(?=[A-Za-z])/gm,'$1')
   .replace(/(?:\u00a0|&nbsp;)/gi,' ')
   .replace(/<p\b[^>]*>\s*(?:<br\s*\/?\s*>|\s)*<\/p>/gi,'')
   .replace(/(?:<br\s*\/?\s*>\s*){3,}/gi,'<br><br>')

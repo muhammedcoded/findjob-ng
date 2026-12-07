@@ -242,3 +242,17 @@ Staff login now returns a clear 401 credential warning for incorrect username/em
 - Each country's Admin feed field accepts up to five authorised HTTPS RSS, Atom or JSON feed URLs, one per line (commas and semicolons are also accepted). The importer tries each configured feed and combines the valid vacancies, while retaining country-specific source identity and duplicate checks.
 - No new SQL migration is required if `upgrade-v2.6.35-country-source-manager.sql` has already been applied. That migration is still required once if the 16 individual country source records do not exist.
 - A blank country feed field is intentional when no authorised provider feed has been confirmed. Add the provider's actual feed URL in Admin when available; do not paste the job-board homepage unless it is itself a feed endpoint.
+
+## v2.6.37 job-feed and listing reliability fixes
+
+- Fixes country feed parsing when Admin stores multiple RSS/Atom/JSON URLs on separate lines. Previously, the adapter validated the entire multiline string as one URL before splitting it, causing configured multi-feed sources to fail.
+- Country feed fetches now follow up to four safe HTTPS redirects, avoiding failures from providers that redirect their canonical feed URL.
+- JSON feed mapping now recognises employer/company, location, application URL, common posted-date fields and nested `data.jobs` / `data.items` arrays.
+- City-only locations from a country-specific feed are stored with the country name appended, keeping country and location display clear.
+- Job descriptions are decoded repeatedly when sources double-escape HTML, and malformed orphaned `id`/`class` fragments and scraped share controls are removed.
+- The one-time Admin imported-job cleanup action now includes all 16 country-specific feed sources, not only MyJobMag and the shared Africa feed.
+- Nigeria and other country listings now sort newest published/imported records first with a `created_at` tie-breaker. Featured jobs no longer displace newer vacancies in the default newest-first sort.
+- Job detail Back to jobs returns to the originating country/listing URL rather than always sending visitors to the country chooser.
+- Removed the public partner-feed attribution paragraph from country listing pages and removed provider credit paragraphs from job details as requested. Provider source links remain stored internally for Admin and application routing.
+- Employer plan display prices now replace the displayed NGN figure with an estimated currency based on the visitor's IP country. Paystack checkout and all billing records remain in NGN. The UI clearly notes that checkout is charged in NGN.
+- No database migration is required for v2.6.37. Existing v2.6.35 country source manager migration remains required if it has not already been applied.
