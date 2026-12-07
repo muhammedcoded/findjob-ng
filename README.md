@@ -261,3 +261,10 @@ Staff login now returns a clear 401 credential warning for incorrect username/em
 ## Latest release: v2.6.39
 
 See `UPGRADE-v2.6.39-employer-country-responsive.md` for employer navigation, active plan display, responsive layout and country-based pricing behavior. No new SQL migration is required.
+
+## Latest release: v2.6.40
+See `UPGRADE-v2.6.40-employer-landing-fast-render.md` for the `/become-an-employer` fast-render fix. No SQL migration is required.
+
+
+## Latest release: v2.6.41
+The `/become-an-employer` pricing page now remains in NGN and skips all IP geolocation, FX-rate requests, pricing-country preference lookups, and local-price mutation observers. This prevents third-party country/currency services from affecting employer plan pricing page loading. No SQL migration is required.
