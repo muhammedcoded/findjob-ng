@@ -256,3 +256,8 @@ Staff login now returns a clear 401 credential warning for incorrect username/em
 - Removed the public partner-feed attribution paragraph from country listing pages and removed provider credit paragraphs from job details as requested. Provider source links remain stored internally for Admin and application routing.
 - Employer plan display prices now replace the displayed NGN figure with an estimated currency based on the visitor's IP country. Paystack checkout and all billing records remain in NGN. The UI clearly notes that checkout is charged in NGN.
 - No database migration is required for v2.6.37. Existing v2.6.35 country source manager migration remains required if it has not already been applied.
+
+
+## Latest release: v2.6.39
+
+See `UPGRADE-v2.6.39-employer-country-responsive.md` for employer navigation, active plan display, responsive layout and country-based pricing behavior. No new SQL migration is required.
