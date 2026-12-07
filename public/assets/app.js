@@ -196,10 +196,10 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='public-applicatio
    const fmt=new Intl.NumberFormat(undefined,{style:'currency',currency:displayCurrency,maximumFractionDigits:zeroDigits.includes(displayCurrency)?0:2});
    const rendered=`${fmt.format(value)}${node.dataset.priceSuffix?` <small>${escape(node.dataset.priceSuffix)}</small>`:''}`;
    if(node.dataset.priceRendered!==rendered){node.innerHTML=rendered;node.dataset.priceRendered=rendered;}
-   let note=node.nextElementSibling;if(!note||!note.classList.contains('local-price-estimate')){note=document.createElement('small');note.className='local-price-estimate';node.insertAdjacentElement('afterend',note);}note.textContent=displayCurrency==='NGN'?'Prices shown in Nigerian naira.':'Estimated local price. Paystack checkout is charged in NGN.';
+   let note=node.nextElementSibling;if(!note||!note.classList.contains('local-price-estimate')){note=document.createElement('small');note.className='local-price-estimate';node.insertAdjacentElement('afterend',note);}const noteText=displayCurrency==='NGN'?'Prices shown in Nigerian naira.':'Estimated local price. Paystack checkout is charged in NGN.';if(note.textContent!==noteText)note.textContent=noteText;
   }
  };
  window.findJobSetPricingCountry=()=>render();
- render();const target=document.getElementById('content');if(target)new MutationObserver(render).observe(target,{childList:true,subtree:true,characterData:true});
+ render();const target=document.getElementById('content');if(target)new MutationObserver(render).observe(target,{childList:true,subtree:false});
 })();
 })();
