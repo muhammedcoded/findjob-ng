@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
 const app = await readFile(new URL('../public/assets/app.js', import.meta.url), 'utf8');
 const css = await readFile(new URL('../public/assets/style.css', import.meta.url), 'utf8');
+const server = await readFile(new URL('../server.mjs', import.meta.url), 'utf8');
 
 test('public footer includes a working job alert subscription form', () => {
   assert.match(html, /id="footer-job-alert-form"/);
@@ -29,13 +30,13 @@ test('employer workspace exposes inbox, hiring, offers and Hiring Agent instead 
 });
 
 test('job alert subscription is a separate section immediately above the footer', () => {
-  const alertIndex = html.indexOf('<section class="job-alert-strip home-only-alert"');
+  const alertIndex = html.indexOf('<section class="job-alert-strip"');
   const footerIndex = html.indexOf('<footer class="footer">');
   assert.ok(alertIndex >= 0 && footerIndex > alertIndex);
   assert.ok(!html.includes('Explore jobs by Nigerian state'));
-  assert.match(html, /Get Job Alerts in Your Inbox/);
-  assert.match(css, /body:not\(\.landing-home-route\) \.job-alert-strip/);
-  assert.match(css, /\.job-alert-submit\{align-self:center/);
+  assert.match(html, /The right job could be one email away/);
+  assert.match(css, /\.job-alert-strip-heading\{text-align:center/);
+  assert.match(css, /\.footer-alert-form button\{grid-column:1\/-1;justify-self:center/);
 });
 
 test('fourth footer area provides compact country, state and category selectors', () => {
@@ -75,64 +76,45 @@ test('employer dashboard replaces Talent Search with Hiring Agent and caches ove
   assert.match(app, /Promise\.all\(\[employerApi\('\/api\/employer\/applications'\),employerApi\('\/api\/employer\/jobs'\)\]\)/);
 });
 
-test('job alert signup section and popup share the approved branded layout and transparent logo',()=>{
-  assert.match(html,/id="home-job-alerts"/);
-  assert.equal((html.match(/findjobafrica-logo-transparent\.webp/g)||[]).length,3);
-  assert.match(html,/class="job-alert-benefits"/);
-  assert.match(html,/id="popup-job-alert-form" class="job-alert-form"/);
-  assert.match(css,/\.job-alert-popup-card/);
-});
 
-test('job alert signup is restricted to the homepage while private management links remain available',()=>{
-  assert.match(app,/document\.body\.classList\.contains\('landing-home-route'\)/);
-  assert.match(app,/if\(!home\)\{if\(popup\)popup\.hidden=true;return;\}/);
-  assert.match(app,/Create your job alert on the homepage/);
-  assert.match(app,/180000/);
-  assert.match(app,/86400000/);
-});
-
-test('filtered job listings are not treated as the homepage for alert placement',()=>{
-  assert.match(app,/\['country','q','category','state','page'\]\.some\(key=>homeParams\.has\(key\)\)/);
-  assert.match(app,/document\.body\.classList\.remove\('landing-home-route'\);initJobAlertCapture\(\)/);
-});
-
-
-test('full transparent FindJobAfrica logo is used in the public header and employer portal', () => {
+test('v2.6.52 uses the approved transparent logo in the header and job-alert popup', () => {
   assert.match(html, /id="site-logo-image" src="\/assets\/findjobafrica-logo-transparent\.webp"/);
-  assert.match(app, /logo='\/assets\/findjobafrica-logo-transparent\.webp'/);
-  assert.match(app, /employer-auth-brand[^`]*findjobafrica-logo-transparent\.webp/);
+  assert.match(html, /class="popup-brand"><img src="\/assets\/findjobafrica-logo-transparent\.webp"/);
+  assert.match(css, /\.site-header #site-logo-image/);
 });
 
-test('mobile navigation is a drawer with Font Awesome icons, Post Job and a bottom hiring action', () => {
+test('job alert capture is restricted to the homepage and preserves the three-minute 24-hour rule', () => {
+  assert.match(app, /classList\.toggle\('homepage-route',p==='\/'\)/);
+  assert.match(app, /location\.pathname!=='\/'/);
+  assert.match(app, /86400000/);
+  assert.match(app, /180000/);
+  assert.match(css, /body:not\(\.homepage-route\) \.job-alert-strip\{display:none!important\}/);
+});
+
+test('mobile navigation is a drawer with close, backdrop, Post Job and Start Hiring', () => {
   assert.match(html, /id="mobile-nav-backdrop"/);
   assert.match(html, /id="drawer-close"/);
-  assert.match(html, /fa-solid fa-house/);
   assert.match(html, /class="drawer-post-job"/);
   assert.match(html, /class="drawer-primary-cta"/);
   assert.match(app, /closeFindJobMobileDrawer/);
-  assert.match(app, /event\.target\.closest\('#main-nav a'\)/);
+  assert.match(app, /event\.key==='Escape'/);
   assert.match(css, /#main-nav\.open/);
-  assert.match(css, /mobile-nav-backdrop/);
 });
 
-test('mobile job feed uses larger titles and excerpts with a full-width sort control', () => {
-  assert.match(css, /#content article\.job \.job-name[^}]*font-size:18px!important/);
-  assert.match(css, /#content article\.job \.excerpt[^}]*font-size:15px!important/);
-  assert.match(css, /#content #sort-select\{grid-column:1\/-1!important\}/);
+test('mobile job listings, sorting and advertisements have bounded responsive layouts', () => {
+  assert.match(css, /\.job-name\{display:block;width:100%;font-size:18px/);
+  assert.match(css, /\.excerpt\{font-size:15px;line-height:1\.6/);
+  assert.match(css, /\.feed-controls select:last-child\{grid-column:1\/-1/);
+  assert.match(css, /\.left-column #left-ads,.right-column #right-ads-top/);
+  assert.match(css, /max-height:175px;object-fit:contain/);
 });
 
-test('mobile advertisements use controlled card sizing and contained banner images', () => {
-  assert.match(css, /#left-ads,#right-ads-top,#right-ads-bottom\{display:grid!important/);
-  assert.match(css, /object-fit:contain!important/);
-});
-
-test('employer sign-in welcome panel is hidden on mobile and account creation is emphasized', () => {
-  assert.match(css, /employer-auth-wrap:has\(#employer-login-form\) \.employer-auth-intro\{display:none!important\}/);
+test('employer login removes the duplicated intro on mobile only', () => {
+  assert.match(app, /employer-auth-wrap \$\{showSignup\?'signup':'login'\}/);
+  assert.match(css, /\.employer-auth-wrap\.login \.employer-auth-intro\{display:none!important\}/);
   assert.match(app, /create-employer-account-link/);
 });
 
-
-test('server sends the transparent WebP brand logo with the correct image MIME type', async () => {
-  const server = await readFile(new URL('../server.mjs', import.meta.url), 'utf8');
+test('server sends the approved transparent logo with the correct WebP content type', () => {
   assert.match(server, /file\.endsWith\('\.webp'\)\?'image\/webp'/);
 });

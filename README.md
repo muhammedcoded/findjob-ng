@@ -317,6 +317,3 @@ No new database migration is introduced in v2.6.45. The v2.6.44 job-alert and hi
 
 ## v2.6.47 update
 See `UPGRADE-v2.6.47-guided-alerts-employer-auth.md` for the guided job-alert form, employer password recovery, branded Supabase Auth SMTP configuration, Hiring Agent workspace and dashboard performance updates.
-
-## v2.6.49 update
-See `UPGRADE-v2.6.49-homepage-job-alert-design.md` for the homepage-only job-alert redesign, matching popup, transparent FindJobAfrica logo, and preserved three-minute display delay with 24-hour cooldown. This release does not change dashboards, authentication, payments, job feeds, or database schema.
