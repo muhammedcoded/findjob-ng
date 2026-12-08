@@ -270,11 +270,11 @@ See `UPGRADE-v2.6.40-employer-landing-fast-render.md` for the `/become-an-employ
 The `/become-an-employer` pricing page now remains in NGN and skips all IP geolocation, FX-rate requests, pricing-country preference lookups, and local-price mutation observers. This prevents third-party country/currency services from affecting employer plan pricing page loading. No SQL migration is required.
 
 
-## 10. v2.6.44 Job Alerts & Hiring Workspace
+## 10. v2.6.45 Job Alerts & Hiring Workspace
 
 ### Supabase migration
 
-After deploying the v2.6.43 database migrations, run `sql/upgrade-v2.6.44-job-alerts-hiring-workspace.sql` once in the Supabase SQL Editor. It adds hiring pipeline metadata, interview scheduling, candidate job-alert subscriptions and email delivery logs. It does not drop or rewrite existing employers, jobs, applications, payments, wallet balances or subscriptions.
+After deploying the v2.6.43 database migrations, run `sql/upgrade-v2.6.45-job-alerts-hiring-workspace.sql` once in the Supabase SQL Editor. It adds hiring pipeline metadata, interview scheduling, candidate job-alert subscriptions and email delivery logs. It does not drop or rewrite existing employers, jobs, applications, payments, wallet balances or subscriptions.
 
 ### Resend email configuration
 
@@ -300,3 +300,16 @@ When creating a vacancy, employers can optionally add must-have requirements, on
 ### Scheduled delivery
 
 The existing Railway cron worker (`node cron.mjs`) now also checks due job-alert digests after its job-source sync check. Keep the cron worker on a schedule such as `*/15 * * * *` and provide the same Supabase variables plus the Resend variables. The website service should continue using `node server.mjs`. Admin can view delivery logs and trigger a manual check under **Admin → Email Alerts**.
+
+
+## v2.6.45 visible job-alert and employer workspace UI
+
+This release makes the job-alert features visible in the public interface and expands employer navigation:
+
+- Adds a responsive job-alert subscription section to the site footer.
+- Adds a promotional job-alert popup that appears after three minutes, then suppresses itself for 24 hours after display or dismissal.
+- Footer and popup subscriptions use the existing `/api/job-alerts` endpoint and existing Resend confirmation flow.
+- Adds visible employer navigation for Inbox, Hiring, Offers and Talent Search. Offers filters the hiring pipeline to candidates in the Offer stage. Talent Search uses the existing candidate search API and its credit controls.
+- Adds responsive styling for the new footer, popup and candidate search form.
+
+No new database migration is introduced in v2.6.45. The v2.6.44 job-alert and hiring-workspace migration remains required if it has not already been applied.
