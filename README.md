@@ -317,3 +317,9 @@ No new database migration is introduced in v2.6.45. The v2.6.44 job-alert and hi
 
 ## v2.6.47 update
 See `UPGRADE-v2.6.47-guided-alerts-employer-auth.md` for the guided job-alert form, employer password recovery, branded Supabase Auth SMTP configuration, Hiring Agent workspace and dashboard performance updates.
+
+
+## v2.6.53 patch
+- Job-alert confirmation and digest links use `https://findjobafrica.com`, not the Railway-generated hostname.
+- Successful alert subscriptions show a dedicated confirmation popup.
+- See `UPGRADE-v2.6.53-alert-success-canonical-domain.md` for deployment notes.

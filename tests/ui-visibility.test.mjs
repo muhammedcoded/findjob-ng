@@ -6,6 +6,7 @@ const html = await readFile(new URL('../public/index.html', import.meta.url), 'u
 const app = await readFile(new URL('../public/assets/app.js', import.meta.url), 'utf8');
 const css = await readFile(new URL('../public/assets/style.css', import.meta.url), 'utf8');
 const server = await readFile(new URL('../server.mjs', import.meta.url), 'utf8');
+const alerts = await readFile(new URL('../alerts.mjs', import.meta.url), 'utf8');
 
 test('public footer includes a working job alert subscription form', () => {
   assert.match(html, /id="footer-job-alert-form"/);
@@ -117,4 +118,28 @@ test('employer login removes the duplicated intro on mobile only', () => {
 
 test('server sends the approved transparent logo with the correct WebP content type', () => {
   assert.match(server, /file\.endsWith\('\.webp'\)\?'image\/webp'/);
+});
+
+
+test('job-alert confirmation and digest emails always use the canonical FindJobAfrica domain', () => {
+  assert.match(alerts, /const site=\(\)=>'https:\/\/findjobafrica\.com'/);
+  assert.doesNotMatch(alerts, /process\.env\.SITE_URL/);
+  assert.match(alerts, /job-alerts\?token=/);
+  assert.match(alerts, /\/jobs\//);
+});
+
+test('job-alert submissions show a success dialog instead of hiding the success message', () => {
+  assert.match(html, /id="job-alert-success"/);
+  assert.match(html, /You're all set!/);
+  assert.match(app, /success\.hidden=false/);
+  assert.match(app, /job-alert-success-message/);
+  assert.match(app, /close-job-alert-success/);
+  assert.match(css, /\.job-alert-success-overlay\[hidden\]\{display:none!important\}/);
+  assert.match(app, /if\(f\.id==='popup-job-alert-form'\)\{\$\('#job-alert-popup'\)\.hidden=true/);
+});
+
+test('server-generated public redirects and canonical URLs do not use Railway hostnames', () => {
+  assert.doesNotMatch(server, /process\.env\.SITE_URL/);
+  assert.match(server, /https:\/\/findjobafrica\.com.*employer-reset-password/s);
+  assert.match(server, /https:\/\/findjobafrica\.com.*login\?confirmed=1/s);
 });
