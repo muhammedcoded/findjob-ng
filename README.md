@@ -268,3 +268,35 @@ See `UPGRADE-v2.6.40-employer-landing-fast-render.md` for the `/become-an-employ
 
 ## Latest release: v2.6.41
 The `/become-an-employer` pricing page now remains in NGN and skips all IP geolocation, FX-rate requests, pricing-country preference lookups, and local-price mutation observers. This prevents third-party country/currency services from affecting employer plan pricing page loading. No SQL migration is required.
+
+
+## 10. v2.6.44 Job Alerts & Hiring Workspace
+
+### Supabase migration
+
+After deploying the v2.6.43 database migrations, run `sql/upgrade-v2.6.44-job-alerts-hiring-workspace.sql` once in the Supabase SQL Editor. It adds hiring pipeline metadata, interview scheduling, candidate job-alert subscriptions and email delivery logs. It does not drop or rewrite existing employers, jobs, applications, payments, wallet balances or subscriptions.
+
+### Resend email configuration
+
+Add these Railway Variables:
+
+```
+RESEND_API_KEY=re_your_resend_api_key
+RESEND_FROM_EMAIL=FindJobAfrica <alerts@findjobafrica.com>
+```
+
+Verify the sending domain in Resend and use a sender address on that verified domain. `RESEND_FROM_EMAIL` is optional if the default sender is configured in Resend. Job alert signups send a confirmation/management email. Matching published jobs are sent as daily or weekly digests. Delivery attempts are logged for the Admin dashboard.
+
+### Candidate job alerts
+
+Candidates can visit `/job-alerts`, set keywords, country, category, location and daily/weekly delivery, and manage or unsubscribe through the private management link in their email. Alerts match published vacancies in the selected country plus roles explicitly marked global. Expired jobs are excluded.
+
+### Employer hiring workspace
+
+The employer dashboard now includes **Hiring** and **Interviews**. New applications enter the New stage. Employers can move candidates through Screening, Interview, Offer and Hired, reject candidates, shortlist/unshortlist, add private recruiter notes, review CV availability and match scores, compare job-specific must-have requirements, and schedule interviews. Interview records are scoped to the employer account. Candidates receive an interview email when Resend is configured. Existing Applications, CV downloads and exports remain available.
+
+When creating a vacancy, employers can optionally add must-have requirements, one per line. Candidate matches are computed from submitted CV text and application details. The match indicator is an assistive keyword check, not a qualification verification or automatic hiring decision.
+
+### Scheduled delivery
+
+The existing Railway cron worker (`node cron.mjs`) now also checks due job-alert digests after its job-source sync check. Keep the cron worker on a schedule such as `*/15 * * * *` and provide the same Supabase variables plus the Resend variables. The website service should continue using `node server.mjs`. Admin can view delivery logs and trigger a manual check under **Admin → Email Alerts**.

@@ -18,3 +18,12 @@ test('resume matching returns zero when no relevant terms overlap',()=>{
 test('resume tokenizer removes common filler words',()=>{
  assert.deepEqual(tokens('the and work experience for React development'),['react','development']);
 });
+
+
+test('must-have requirements normalize punctuation and common filler words', async()=>{
+ const {requirementMatches}=await import('../matching.mjs');
+ assert.equal(requirementMatches('3+ years of React experience','5 years experience building React applications'),true);
+ assert.equal(requirementMatches('Bachelor’s degree','Bachelors degree in Computer Science'),true);
+ assert.equal(requirementMatches('Valid driver licence','Valid driver license'),true);
+ assert.equal(requirementMatches('Professional accounting certification','General office administration'),false);
+});
