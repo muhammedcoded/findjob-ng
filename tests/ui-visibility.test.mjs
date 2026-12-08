@@ -29,13 +29,13 @@ test('employer workspace exposes inbox, hiring, offers and Hiring Agent instead 
 });
 
 test('job alert subscription is a separate section immediately above the footer', () => {
-  const alertIndex = html.indexOf('<section class="job-alert-strip"');
+  const alertIndex = html.indexOf('<section class="job-alert-strip home-only-alert"');
   const footerIndex = html.indexOf('<footer class="footer">');
   assert.ok(alertIndex >= 0 && footerIndex > alertIndex);
   assert.ok(!html.includes('Explore jobs by Nigerian state'));
-  assert.match(html, /The right job could be one email away/);
-  assert.match(css, /\.job-alert-strip-heading\{text-align:center/);
-  assert.match(css, /\.footer-alert-form button\{grid-column:1\/-1;justify-self:center/);
+  assert.match(html, /Get Job Alerts in Your Inbox/);
+  assert.match(css, /body:not\(\.landing-home-route\) \.job-alert-strip/);
+  assert.match(css, /\.job-alert-submit\{align-self:center/);
 });
 
 test('fourth footer area provides compact country, state and category selectors', () => {
@@ -73,4 +73,54 @@ test('employer dashboard replaces Talent Search with Hiring Agent and caches ove
   assert.match(app, /hiring-agent-intro/);
   assert.match(app, /let overview=state\.employerOverview/);
   assert.match(app, /Promise\.all\(\[employerApi\('\/api\/employer\/applications'\),employerApi\('\/api\/employer\/jobs'\)\]\)/);
+});
+
+test('job alert signup section and popup share the approved branded layout and transparent logo',()=>{
+  assert.match(html,/id="home-job-alerts"/);
+  assert.equal((html.match(/findjobafrica-logo-transparent\.webp/g)||[]).length,2);
+  assert.match(html,/class="job-alert-benefits"/);
+  assert.match(html,/id="popup-job-alert-form" class="job-alert-form"/);
+  assert.match(css,/\.job-alert-popup-card/);
+});
+
+test('job alert signup is restricted to the homepage while private management links remain available',()=>{
+  assert.match(app,/document\.body\.classList\.contains\('landing-home-route'\)/);
+  assert.match(app,/if\(!home\)\{if\(popup\)popup\.hidden=true;return;\}/);
+  assert.match(app,/Create your job alert on the homepage/);
+  assert.match(app,/180000/);
+  assert.match(app,/86400000/);
+});
+
+test('filtered job listings are not treated as the homepage for alert placement',()=>{
+  assert.match(app,/\['country','q','category','state','page'\]\.some\(key=>homeParams\.has\(key\)\)/);
+  assert.match(app,/document\.body\.classList\.remove\('landing-home-route'\);initJobAlertCapture\(\)/);
+});
+
+
+test('mobile navigation uses a drawer, overlay, icons and closes after navigation', () => {
+  assert.match(html, /id="mobile-nav-backdrop"/);
+  assert.match(html, /fa-solid fa-house/);
+  assert.match(html, /class="drawer-post-job"/);
+  assert.match(html, /class="drawer-primary-cta"/);
+  assert.match(app, /closeMobileNavigation/);
+  assert.match(app, /event\.target\.closest\('#main-nav a'\)/);
+  assert.match(css, /#main-nav\.open/);
+  assert.match(css, /mobile-nav-backdrop/);
+});
+
+test('mobile job feed controls and job text receive readable sizing', () => {
+  assert.match(css, /\.feed-controls\{display:grid!important/);
+  assert.match(css, /\.job-name\{display:block;width:100%;text-align:left;font-size:18px/);
+  assert.match(css, /\.excerpt\{font-size:15px!important;line-height:1\.58/);
+  assert.match(css, /#sort-select\{grid-column:1\/-1\}/);
+});
+
+test('mobile advertisements use responsive two-column cards and undistorted images', () => {
+  assert.match(css, /#left-ads,#right-ads-top,#right-ads-bottom\{display:grid!important;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css, /object-fit:contain!important/);
+});
+
+test('employer login hides the welcome hero on mobile and emphasizes account creation', () => {
+  assert.match(css, /body\.employer-route \.employer-auth-intro\{display:none!important\}/);
+  assert.match(app, /create-employer-account-link/);
 });
